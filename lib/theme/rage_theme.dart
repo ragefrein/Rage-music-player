@@ -36,9 +36,9 @@ class RagePalette extends ThemeExtension<RagePalette> {
     surface: Color(0xFFF6F6F6),
     surfaceElevated: Color(0xFFFAFAFA),
     ink: Color(0xFF0A0A0A),
-    inkSecondary: Color(0xFF6B6B6B),
-    inkTertiary: Color(0xFF9A9A9A),
-    hairline: Color(0xFFEAEAEA),
+    inkSecondary: Color(0xFF686868),
+    inkTertiary: Color(0xFF9C9C9C),
+    hairline: Color(0xFFEBEBEB),
     accent: Color(0xFFE11D2E),
     accentSoft: Color(0xFFFDECEE),
     chipBackground: Color(0xFFF2F2F2),
@@ -49,10 +49,10 @@ class RagePalette extends ThemeExtension<RagePalette> {
   static const dark = RagePalette(
     canvas: Color(0xFF0C0C0C),
     surface: Color(0xFF161616),
-    surfaceElevated: Color(0xFF1E1E1E),
+    surfaceElevated: Color(0xFF1F1F1F),
     ink: Color(0xFFF5F5F5),
-    inkSecondary: Color(0xFFA0A0A0),
-    inkTertiary: Color(0xFF6E6E6E),
+    inkSecondary: Color(0xFFA1A1A1),
+    inkTertiary: Color(0xFF6B6B6B),
     hairline: Color(0xFF242424),
     accent: Color(0xFFFF3B4E),
     accentSoft: Color(0xFF2B1316),
@@ -118,8 +118,29 @@ extension RageThemeContext on BuildContext {
 }
 
 class RageTheme {
+  static const fontFamily = 'Figtree';
+
   static ThemeData light() => _build(Brightness.light, RagePalette.light);
   static ThemeData dark() => _build(Brightness.dark, RagePalette.dark);
+
+  static List<BoxShadow> artworkShadow(Brightness brightness) {
+    if (brightness == Brightness.dark) {
+      return [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.45),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+      ];
+    }
+    return [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: 0.08),
+        blurRadius: 16,
+        offset: const Offset(0, 5),
+      ),
+    ];
+  }
 
   static ThemeData _build(Brightness brightness, RagePalette p) {
     final isLight = brightness == Brightness.light;
@@ -142,6 +163,7 @@ class RageTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
+      fontFamily: fontFamily,
       scaffoldBackgroundColor: p.canvas,
       colorScheme: colorScheme,
       extensions: [p],
@@ -167,64 +189,74 @@ class RageTheme {
               isLight ? Brightness.dark : Brightness.light,
         ),
         titleTextStyle: TextStyle(
+          fontFamily: fontFamily,
           color: p.ink,
           fontSize: 20,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.4,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.5,
         ),
       ),
       textTheme: TextTheme(
         headlineMedium: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 26,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.65,
-          height: 1.15,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.8,
+          height: 1.12,
           color: p.ink,
         ),
         headlineSmall: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 22,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.5,
-          height: 1.2,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.6,
+          height: 1.18,
           color: p.ink,
         ),
         titleLarge: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 18,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.35,
+          letterSpacing: -0.4,
           color: p.ink,
         ),
         titleMedium: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 15,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
+          letterSpacing: -0.25,
           color: p.ink,
         ),
         titleSmall: TextStyle(
-          fontSize: 13.5,
+          fontFamily: fontFamily,
+          fontSize: 14,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.1,
+          letterSpacing: -0.15,
           color: p.ink,
         ),
         bodyMedium: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 14,
-          fontWeight: FontWeight.w400,
+          fontWeight: FontWeight.w500,
           color: p.ink,
         ),
         bodySmall: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w400,
+          fontFamily: fontFamily,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w500,
           color: p.inkSecondary,
         ),
         labelMedium: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.1,
           color: p.inkSecondary,
         ),
         labelSmall: TextStyle(
+          fontFamily: fontFamily,
           fontSize: 10.5,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
           letterSpacing: 0.1,
           color: p.inkSecondary,
         ),
@@ -232,9 +264,10 @@ class RageTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.ink,
         contentTextStyle: TextStyle(
+          fontFamily: fontFamily,
           color: p.canvas,
           fontSize: 13.5,
-          fontWeight: FontWeight.w500,
+          fontWeight: FontWeight.w600,
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -249,7 +282,12 @@ class RageTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: p.surface,
-        hintStyle: TextStyle(color: p.inkSecondary, fontSize: 14),
+        hintStyle: TextStyle(
+          fontFamily: fontFamily,
+          color: p.inkSecondary,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         border: OutlineInputBorder(

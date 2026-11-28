@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:on_audio_query/on_audio_query.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import '../theme/rage_theme.dart';
 
-/// Deterministic editorial sleeve swatches for tracks lacking embedded artwork.
+/// High-craft editorial record-sleeve swatches for tracks lacking embedded cover art.
 const _sleeveSwatches = <List<Color>>[
-  [Color(0xFF171717), Color(0xFF323232)],
-  [Color(0xFFBD232E), Color(0xFF7D121B)],
-  [Color(0xFF213448), Color(0xFF111D29)],
-  [Color(0xFF3E4E3C), Color(0xFF202A1E)],
-  [Color(0xFF4A3B31), Color(0xFF261D17)],
-  [Color(0xFF2C2A3B), Color(0xFF171622)],
-  [Color(0xFFC94A1E), Color(0xFF7A280D)],
-  [Color(0xFF244347), Color(0xFF112426)],
+  [Color(0xFF18181B), Color(0xFF2E2E34)],
+  [Color(0xFFD62839), Color(0xFF8C1420)],
+  [Color(0xFF1D3557), Color(0xFF0E1D33)],
+  [Color(0xFF2E4A3E), Color(0xFF182921)],
+  [Color(0xFFDC5B21), Color(0xFF8E300B)],
+  [Color(0xFF3A2D4C), Color(0xFF1E1729)],
+  [Color(0xFF1E555C), Color(0xFF0E2C30)],
+  [Color(0xFF5A3E36), Color(0xFF2C1E1A)],
 ];
 
 String formatDuration(Duration? duration) {
@@ -38,11 +39,15 @@ String audioFormatLabel(SongModel song) {
 
 bool isLosslessSong(SongModel song) {
   final fmt = audioFormatLabel(song);
-  return fmt == 'FLAC' || fmt == 'WAV' || fmt == 'ALAC' || fmt == 'AIF' || fmt == 'AIFF';
+  return fmt == 'FLAC' ||
+      fmt == 'WAV' ||
+      fmt == 'ALAC' ||
+      fmt == 'AIF' ||
+      fmt == 'AIFF';
 }
 
-/// Editorial section header featuring bold grotesque display title
-/// and the signature Signal Red north-east action arrow (`↗`).
+/// Editorial section header with punchy Figtree ExtraBold heading
+/// and the signature Signal Red Phosphor north-east arrow (`↗`).
 class EditorialSectionHeader extends StatelessWidget {
   const EditorialSectionHeader({
     super.key,
@@ -61,7 +66,7 @@ class EditorialSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 12, 12),
+      padding: const EdgeInsets.fromLTRB(20, 18, 12, 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -94,10 +99,12 @@ class EditorialSectionHeader extends StatelessWidget {
                 child: SizedBox(
                   width: 48,
                   height: 48,
-                  child: Icon(
-                    Icons.north_east_rounded,
-                    color: p.accent,
-                    size: 22,
+                  child: Center(
+                    child: PhosphorIcon(
+                      PhosphorIconsBold.arrowUpRight,
+                      color: p.accent,
+                      size: 21,
+                    ),
                   ),
                 ),
               ),
@@ -108,7 +115,7 @@ class EditorialSectionHeader extends StatelessWidget {
   }
 }
 
-/// Crisp square album/track artwork with editorial sleeve fallback.
+/// Crisp square album/track artwork with optional editorial elevation & geometric sleeve fallback.
 class EditorialArtwork extends StatelessWidget {
   const EditorialArtwork({
     super.key,
@@ -117,6 +124,7 @@ class EditorialArtwork extends StatelessWidget {
     this.size = 56,
     this.radius = 8,
     this.showBorder = true,
+    this.elevated = false,
   });
 
   final int songId;
@@ -124,16 +132,18 @@ class EditorialArtwork extends StatelessWidget {
   final double size;
   final double radius;
   final bool showBorder;
+  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final brightness = Theme.of(context).brightness;
     final swatch = _sleeveSwatches[songId.abs() % _sleeveSwatches.length];
     final initial = title.trim().isNotEmpty
         ? title.trim().substring(0, 1).toUpperCase()
         : 'R';
 
-    return Container(
+    final box = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -161,17 +171,31 @@ class EditorialArtwork extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              // Subtle concentric groove geometry
               Positioned(
-                right: -size * 0.18,
-                bottom: -size * 0.18,
+                right: -size * 0.2,
+                bottom: -size * 0.2,
                 child: Container(
-                  width: size * 0.72,
-                  height: size * 0.72,
+                  width: size * 0.76,
+                  height: size * 0.76,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.14),
+                      color: Colors.white.withValues(alpha: 0.16),
+                      width: 1.1,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -size * 0.04,
+                bottom: -size * 0.04,
+                child: Container(
+                  width: size * 0.44,
+                  height: size * 0.44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.12),
                       width: 1,
                     ),
                   ),
@@ -185,31 +209,45 @@ class EditorialArtwork extends StatelessWidget {
                           Text(
                             initial,
                             style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.92),
-                              fontSize: size * 0.3,
+                              fontFamily: RageTheme.fontFamily,
+                              color: Colors.white.withValues(alpha: 0.94),
+                              fontSize: size * 0.34,
                               fontWeight: FontWeight.w800,
-                              letterSpacing: -1,
+                              letterSpacing: -1.5,
                               height: 1,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Container(
-                            width: 18,
-                            height: 2,
-                            color: Colors.white.withValues(alpha: 0.45),
+                            width: 20,
+                            height: 2.5,
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(2),
+                            ),
                           ),
                         ],
                       )
-                    : Icon(
-                        Icons.music_note_rounded,
-                        color: Colors.white.withValues(alpha: 0.88),
-                        size: size * 0.44,
+                    : PhosphorIcon(
+                        PhosphorIconsFill.musicNotesSimple,
+                        color: Colors.white.withValues(alpha: 0.9),
+                        size: size * 0.42,
                       ),
               ),
             ],
           ),
         ),
       ),
+    );
+
+    if (!elevated) return box;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: RageTheme.artworkShadow(brightness),
+      ),
+      child: box,
     );
   }
 }
@@ -222,16 +260,19 @@ class PlaylistCollageArtwork extends StatelessWidget {
     required this.seed,
     this.size = 158,
     this.radius = 10,
+    this.elevated = true,
   });
 
   final List<SongModel> songs;
   final int seed;
   final double size;
   final double radius;
+  final bool elevated;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final brightness = Theme.of(context).brightness;
     final half = (size - 1.5) / 2;
 
     Widget buildTile(int slot) {
@@ -257,8 +298,8 @@ class PlaylistCollageArtwork extends StatelessWidget {
         ),
         child: Center(
           child: Container(
-            width: half * 0.34,
-            height: half * 0.34,
+            width: half * 0.36,
+            height: half * 0.36,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
@@ -271,7 +312,7 @@ class PlaylistCollageArtwork extends StatelessWidget {
       );
     }
 
-    return Container(
+    final collage = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -301,18 +342,27 @@ class PlaylistCollageArtwork extends StatelessWidget {
               ),
             ],
           ),
-          // Razor-thin hairline cross inside the 2x2 collage
           Positioned.fill(
             child: IgnorePointer(
               child: CustomPaint(
                 painter: _CollageGridPainter(
-                  color: p.canvas.withValues(alpha: 0.35),
+                  color: p.canvas.withValues(alpha: 0.38),
                 ),
               ),
             ),
           ),
         ],
       ),
+    );
+
+    if (!elevated) return collage;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: RageTheme.artworkShadow(brightness),
+      ),
+      child: collage,
     );
   }
 }
@@ -411,7 +461,7 @@ class FormatTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
       decoration: BoxDecoration(
         color: highlighted ? p.accentSoft : p.chipBackground,
         borderRadius: BorderRadius.circular(4),
@@ -419,6 +469,7 @@ class FormatTag extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(
+          fontFamily: RageTheme.fontFamily,
           fontSize: 10,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.4,

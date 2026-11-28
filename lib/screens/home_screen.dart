@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 import '../services/audio_provider.dart';
 import '../theme/rage_theme.dart';
@@ -25,7 +26,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _sourceDotIndex = 2; // Centered emblem by default, matching reference
+  int _sourceDotIndex = 2;
 
   @override
   Widget build(BuildContext context) {
@@ -44,10 +45,10 @@ class _HomeScreenState extends State<HomeScreen> {
           parent: AlwaysScrollableScrollPhysics(),
         ),
         slivers: [
-          // 1. Minimalist Swiss Top Bar (matches reference screenshot)
+          // 1. Minimalist Swiss Top Bar (Phosphor Light gear + concentric emblem)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -70,7 +71,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  // Centered 5-dot source indicator with core disc emblem
                   GestureDetector(
                     onTap: () {
                       setState(() {
@@ -87,16 +87,18 @@ class _HomeScreenState extends State<HomeScreen> {
                             return Container(
                               margin:
                                   const EdgeInsets.symmetric(horizontal: 6),
-                              width: 22,
-                              height: 22,
+                              width: 24,
+                              height: 24,
                               decoration: BoxDecoration(
                                 color: p.ink,
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
-                                Icons.graphic_eq_rounded,
-                                color: p.canvas,
-                                size: 13,
+                              child: Center(
+                                child: PhosphorIcon(
+                                  PhosphorIconsFill.waveform,
+                                  color: p.canvas,
+                                  size: 13,
+                                ),
                               ),
                             );
                           }
@@ -116,10 +118,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   IconButton(
                     tooltip: 'Settings',
-                    icon: Icon(
-                      Icons.settings_outlined,
+                    icon: PhosphorIcon(
+                      PhosphorIconsLight.gearSix,
                       color: p.ink,
-                      size: 23,
+                      size: 24,
                     ),
                     onPressed: widget.onOpenSettings,
                   ),
@@ -128,10 +130,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // 2. Active Listening Status Strip (thumbnail + title + library/playback status >)
+          // 2. Active Listening Strip
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 6, 16, 6),
+              padding: const EdgeInsets.fromLTRB(20, 4, 16, 4),
               child: InkWell(
                 onTap: activeSong != null
                     ? widget.onOpenPlayer
@@ -157,10 +159,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(color: p.hairline),
                           ),
-                          child: Icon(
-                            Icons.music_note_rounded,
-                            size: 16,
-                            color: p.inkSecondary,
+                          child: Center(
+                            child: PhosphorIcon(
+                              PhosphorIconsRegular.musicNote,
+                              size: 15,
+                              color: p.inkSecondary,
+                            ),
                           ),
                         ),
                       const SizedBox(width: 10),
@@ -173,10 +177,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Icon(
+                      PhosphorIcon(
                         audio.isPlaying
-                            ? Icons.podcasts_rounded
-                            : Icons.album_outlined,
+                            ? PhosphorIconsRegular.broadcast
+                            : PhosphorIconsRegular.vinylRecord,
                         size: 15,
                         color: audio.isPlaying ? p.accent : p.inkSecondary,
                       ),
@@ -191,9 +195,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             ?.merge(RageTheme.tabularStyle),
                       ),
                       const SizedBox(width: 4),
-                      Icon(
-                        Icons.chevron_right_rounded,
-                        size: 18,
+                      PhosphorIcon(
+                        PhosphorIconsRegular.caretRight,
+                        size: 14,
                         color: p.inkSecondary,
                       ),
                     ],
@@ -203,11 +207,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Permission banner if audio access not granted yet
+          // Permission banner when needed
           if (!audio.hasPermission)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -260,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-          // 3. Playlist Section (2×2 collage cards + Signal Red ↗)
+          // 3. Playlist Section (2×2 elevated collage cards + Signal Red ↗)
           SliverToBoxAdapter(
             child: EditorialSectionHeader(
               title: 'Playlist',
@@ -270,11 +274,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SliverToBoxAdapter(
             child: SizedBox(
-              height: 168 + MediaQuery.textScalerOf(context).scale(48),
+              height: 172 + MediaQuery.textScalerOf(context).scale(48),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.fromLTRB(20, 2, 20, 4),
                 itemCount: playlists.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 14),
                 itemBuilder: (context, index) {
@@ -295,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // 4. Albums Section (large square editorial covers + Signal Red ↗)
+          // 4. Albums Section (large elevated editorial covers + Signal Red ↗)
           SliverToBoxAdapter(
             child: EditorialSectionHeader(
               title: 'Albums',
@@ -326,11 +330,11 @@ class _HomeScreenState extends State<HomeScreen> {
           else
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 174 + MediaQuery.textScalerOf(context).scale(48),
+                height: 180 + MediaQuery.textScalerOf(context).scale(48),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 4),
                   itemCount: albums.length.clamp(0, 12),
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
                   itemBuilder: (context, index) {
@@ -477,8 +481,9 @@ class _PlaylistCard extends StatelessWidget {
               seed: seed,
               size: 158,
               radius: 10,
+              elevated: true,
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 10),
             Text(
               playlist.name,
               style: Theme.of(context).textTheme.titleMedium,
@@ -513,20 +518,52 @@ class _AlbumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasLossless = album.songs.any(isLosslessSong);
+
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        width: 164,
+        width: 166,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            EditorialArtwork(
-              songId: album.leadSongId,
-              title: album.name,
-              size: 164,
-              radius: 10,
+            Stack(
+              children: [
+                EditorialArtwork(
+                  songId: album.leadSongId,
+                  title: album.name,
+                  size: 166,
+                  radius: 10,
+                  elevated: true,
+                ),
+                if (hasLossless)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.72),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      child: const Text(
+                        'FLAC',
+                        style: TextStyle(
+                          fontFamily: RageTheme.fontFamily,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.6,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: 9),
+            const SizedBox(height: 10),
             Text(
               album.name,
               style: Theme.of(context).textTheme.titleMedium,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 import 'services/audio_provider.dart';
 import 'theme/rage_theme.dart';
@@ -63,10 +64,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
   void _openOutputSheet() {
     final audio = context.read<AudioProvider>();
     final p = context.palette;
-    const outputs = [
-      ('Device Speaker', Icons.speaker_outlined),
-      ('Wired Headphones', Icons.headphones_outlined),
-      ('Bluetooth Audio', Icons.bluetooth_audio_rounded),
+    final outputs = [
+      ('Device Speaker', PhosphorIconsRegular.speakerHigh),
+      ('Wired Headphones', PhosphorIconsRegular.headphones),
+      ('Bluetooth Audio', PhosphorIconsRegular.bluetooth),
     ];
 
     showModalBottomSheet<void>(
@@ -99,9 +100,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
                   final selected = audio.outputDevice == entry.$1;
                   return ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(
+                    leading: PhosphorIcon(
                       entry.$2,
                       color: selected ? p.accent : p.ink,
+                      size: 22,
                     ),
                     title: Text(
                       entry.$1,
@@ -110,7 +112,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
                           ),
                     ),
                     trailing: selected
-                        ? Icon(Icons.check_rounded, color: p.accent)
+                        ? PhosphorIcon(
+                            PhosphorIconsBold.check,
+                            color: p.accent,
+                            size: 18,
+                          )
                         : null,
                     onTap: () {
                       audio.setOutputDevice(entry.$1);
@@ -236,12 +242,16 @@ class _EditorialBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  static const _items = [
-    (Icons.home_outlined, Icons.home_rounded, 'Home'),
-    (Icons.article_outlined, Icons.article_rounded, 'Tracks'),
-    (Icons.search_rounded, Icons.search_rounded, 'Discover'),
-    (Icons.headphones_outlined, Icons.headphones_rounded, 'My Device'),
-    (Icons.person_outline_rounded, Icons.person_rounded, 'Profile'),
+  static final _items = [
+    (PhosphorIconsLight.house, PhosphorIconsFill.house, 'Home'),
+    (PhosphorIconsLight.newspaper, PhosphorIconsFill.newspaper, 'Tracks'),
+    (
+      PhosphorIconsLight.magnifyingGlass,
+      PhosphorIconsBold.magnifyingGlass,
+      'Discover'
+    ),
+    (PhosphorIconsLight.headphones, PhosphorIconsFill.headphones, 'My Device'),
+    (PhosphorIconsLight.user, PhosphorIconsFill.user, 'Profile'),
   ];
 
   @override
@@ -266,7 +276,7 @@ class _EditorialBottomNav extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
+                      PhosphorIcon(
                         selected ? item.$2 : item.$1,
                         size: 22,
                         color: selected ? p.ink : p.inkTertiary,
@@ -275,6 +285,7 @@ class _EditorialBottomNav extends StatelessWidget {
                       Text(
                         item.$3,
                         style: TextStyle(
+                          fontFamily: RageTheme.fontFamily,
                           fontSize: 10.5,
                           fontWeight:
                               selected ? FontWeight.w700 : FontWeight.w500,
