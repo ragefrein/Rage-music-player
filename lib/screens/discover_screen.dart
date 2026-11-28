@@ -309,7 +309,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         ),
         SliverToBoxAdapter(
           child: SizedBox(
-            height: 222,
+            height: 172 + MediaQuery.textScalerOf(context).scale(48),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),

@@ -232,7 +232,7 @@ class PlaylistCollageArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final half = size / 2;
+    final half = (size - 1.5) / 2;
 
     Widget buildTile(int slot) {
       if (slot < songs.length) {
@@ -248,8 +248,6 @@ class PlaylistCollageArtwork extends StatelessWidget {
       final swatch =
           _sleeveSwatches[(seed + slot * 3).abs() % _sleeveSwatches.length];
       return Container(
-        width: half,
-        height: half,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: swatch,
@@ -285,8 +283,22 @@ class PlaylistCollageArtwork extends StatelessWidget {
         children: [
           Column(
             children: [
-              Row(children: [buildTile(0), buildTile(1)]),
-              Row(children: [buildTile(2), buildTile(3)]),
+              Expanded(
+                child: Row(
+                  children: [
+                    Expanded(child: buildTile(0)),
+                    Expanded(child: buildTile(1)),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Row(
+                  children: [
+                    Expanded(child: buildTile(2)),
+                    Expanded(child: buildTile(3)),
+                  ],
+                ),
+              ),
             ],
           ),
           // Razor-thin hairline cross inside the 2x2 collage

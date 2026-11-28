@@ -270,7 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SliverToBoxAdapter(
             child: SizedBox(
-              height: 214,
+              height: 168 + MediaQuery.textScalerOf(context).scale(48),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
@@ -326,7 +326,7 @@ class _HomeScreenState extends State<HomeScreen> {
           else
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 224,
+                height: 174 + MediaQuery.textScalerOf(context).scale(48),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   physics: const BouncingScrollPhysics(),
