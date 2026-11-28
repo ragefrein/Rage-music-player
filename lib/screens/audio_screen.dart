@@ -1,172 +1,327 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:on_audio_query/on_audio_query.dart';
+import 'package:provider/provider.dart';
 import '../services/audio_provider.dart';
+import '../theme/rage_theme.dart';
+import '../widgets/editorial_components.dart';
+import '../widgets/track_options_sheet.dart';
 
-class AudioScreen extends StatelessWidget {
+class AudioScreen extends StatefulWidget {
   const AudioScreen({super.key});
 
   @override
+  State<AudioScreen> createState() => _AudioScreenState();
+}
+
+class _AudioScreenState extends State<AudioScreen> {
+  String _selectedFolder = 'All';
+
+  @override
   Widget build(BuildContext context) {
-    final audioProvider = context.watch<AudioProvider>();
+    final audio = context.watch<AudioProvider>();
+    final p = context.palette;
+
+    final folderMap = audio.songsByFolder;
+    final folderNames = ['All', ...folderMap.keys.toList()..sort()];
+    if (!folderNames.contains(_selectedFolder)) {
+      _selectedFolder = 'All';
+    }
+
+    final visibleSongs = _selectedFolder == 'All'
+        ? audio.songs
+        : (folderMap[_selectedFolder] ?? const <SongModel>[]);
+
+    final totalBytes =
+        audio.songs.fold<int>(0, (sum, song) => sum + song.size);
+    final totalMb = (totalBytes / (1024 * 1024)).toStringAsFixed(0);
+    final losslessCount = audio.losslessSongs.length;
 
     return SafeArea(
+      bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16.0, 24.0, 16.0, 16.0),
-            child: Text(
-              'Playlists',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-          ),
-          SizedBox(
-            height: 150,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              itemCount: 4,
-              itemBuilder: (context, index) {
-                return Container(
-                  width: 140,
-                  margin: const EdgeInsets.only(right: 16.0),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[900],
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey[800]!),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () {},
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.queue_music, size: 48, color: Colors.white),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Playlist ${index + 1}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 32),
+          // Header
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Offline Songs',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
+                Text(
+                  'My Device',
+                  style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.refresh, color: Colors.white),
-                  onPressed: () {
-                    audioProvider.fetchSongs();
-                  },
+                  tooltip: 'Rescan storage',
+                  icon: Icon(Icons.refresh_rounded, color: p.ink),
+                  onPressed: audio.fetchSongs,
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 8),
+
+          // Compact Swiss hairline spec strip (Tracks | Lossless | Folders | Size)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 2, 20, 14),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(
+                color: p.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: p.hairline, width: 1),
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  children: [
+                    _SpecCell(
+                      label: 'TRACKS',
+                      value: '${audio.songs.length}',
+                    ),
+                    VerticalDivider(color: p.hairline, width: 1),
+                    _SpecCell(
+                      label: 'LOSSLESS',
+                      value: '$losslessCount',
+                      accentValue: losslessCount > 0,
+                    ),
+                    VerticalDivider(color: p.hairline, width: 1),
+                    _SpecCell(
+                      label: 'FOLDERS',
+                      value: '${folderMap.length}',
+                    ),
+                    VerticalDivider(color: p.hairline, width: 1),
+                    _SpecCell(
+                      label: 'SIZE',
+                      value: '$totalMb MB',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Folder filter strip
+          if (folderNames.length > 1)
+            SizedBox(
+              height: 36,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: folderNames.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final folder = folderNames[index];
+                  final selected = folder == _selectedFolder;
+                  final count = folder == 'All'
+                      ? audio.songs.length
+                      : (folderMap[folder]?.length ?? 0);
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedFolder = folder),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: selected ? p.activePill : p.chipBackground,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(
+                        '$folder ($count)',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: selected ? p.onActivePill : p.ink,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+          const SizedBox(height: 12),
+          Divider(color: p.hairline, height: 1),
+
+          // Local file list
           Expanded(
-            child: _buildSongsList(audioProvider),
+            child: _buildDeviceList(context, audio, visibleSongs),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSongsList(AudioProvider audioProvider) {
-    if (!audioProvider.hasPermission) {
+  Widget _buildDeviceList(
+    BuildContext context,
+    AudioProvider audio,
+    List<SongModel> songs,
+  ) {
+    final p = context.palette;
+
+    if (!audio.hasPermission) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text('Izin akses penyimpanan dibutuhkan', style: TextStyle(color: Colors.white)),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black),
-              onPressed: () => audioProvider.requestPermission(),
-              child: const Text('Berikan Izin'),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.sd_storage_outlined, size: 40, color: p.inkTertiary),
+              const SizedBox(height: 12),
+              Text(
+                'Allow Storage Permission',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Enable audio permission to inspect local folders and FLAC/MP3 files.',
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: p.ink,
+                  foregroundColor: p.canvas,
+                ),
+                onPressed: () async {
+                  await audio.requestPermission();
+                  if (audio.hasPermission) await audio.fetchSongs();
+                },
+                child: const Text('Grant Access'),
+              ),
+            ],
+          ),
         ),
       );
     }
 
-    if (audioProvider.songs.isEmpty) {
-      return const Center(
-        child: Text('Tidak ada lagu ditemukan', style: TextStyle(color: Colors.white)),
+    if (songs.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            'No local audio files found in this folder.',
+            style: Theme.of(context).textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+        ),
       );
     }
 
-    return ListView.builder(
-      itemCount: audioProvider.songs.length,
+    return ListView.separated(
+      physics: const BouncingScrollPhysics(),
+      itemCount: songs.length,
+      separatorBuilder: (_, _) => Padding(
+        padding: const EdgeInsets.only(left: 78, right: 20),
+        child: Divider(color: p.hairline, height: 1),
+      ),
       itemBuilder: (context, index) {
-        final song = audioProvider.songs[index];
-        final isPlaying = audioProvider.currentSong?.id == song.id;
+        final song = songs[index];
+        final isCurrent = audio.currentSong?.id == song.id;
+        final sizeMb = (song.size / (1024 * 1024)).toStringAsFixed(1);
 
-        return ListTile(
-          leading: QueryArtworkWidget(
-            id: song.id,
-            type: ArtworkType.AUDIO,
-            nullArtworkWidget: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.grey[900],
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.audiotrack, color: Colors.white54),
-            ),
-          ),
-          title: Text(
-            song.title,
-            style: TextStyle(
-              color: isPlaying ? Colors.white : Colors.white70,
-              fontWeight: isPlaying ? FontWeight.bold : FontWeight.normal,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Text(
-            song.artist ?? 'Unknown Artist',
-            style: TextStyle(color: Colors.grey[500]),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          trailing: isPlaying
-              ? const Icon(Icons.bar_chart, color: Colors.white)
-              : IconButton(
-                  icon: const Icon(Icons.more_vert, color: Colors.white54),
-                  onPressed: () {},
+        return InkWell(
+          onTap: () => audio.playQueue(songs, startIndex: index),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 8, 10),
+            child: Row(
+              children: [
+                EditorialArtwork(
+                  songId: song.id,
+                  title: song.title,
+                  size: 46,
+                  radius: 7,
                 ),
-          onTap: () {
-            audioProvider.playSong(song);
-          },
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        song.title,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: isCurrent ? p.accent : p.ink,
+                            ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${song.artist == null || song.artist == '<unknown>' ? 'Unknown Artist' : song.artist!} · $sizeMb MB',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.merge(RageTheme.tabularStyle),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FormatTag(
+                  label: audioFormatLabel(song),
+                  highlighted: isLosslessSong(song),
+                ),
+                IconButton(
+                  tooltip: 'Track options',
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    color: p.inkTertiary,
+                    size: 20,
+                  ),
+                  onPressed: () => showTrackOptionsSheet(context, song),
+                ),
+              ],
+            ),
+          ),
         );
       },
+    );
+  }
+}
+
+class _SpecCell extends StatelessWidget {
+  const _SpecCell({
+    required this.label,
+    required this.value,
+    this.accentValue = false,
+  });
+
+  final String label;
+  final String value;
+  final bool accentValue;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: accentValue ? p.accent : p.ink,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.7,
+              color: p.inkTertiary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'services/audio_provider.dart';
 import 'theme/rage_theme.dart';
 import 'screens/home_screen.dart';
 import 'screens/tracks_screen.dart';
+import 'screens/discover_screen.dart';
 import 'screens/now_playing_screen.dart';
 import 'screens/collection_detail_screen.dart';
 import 'screens/audio_screen.dart';
@@ -131,7 +132,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
         (audio.songs.isNotEmpty ? audio.songs.first : null);
     if (song == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Belum ada lagu untuk diputar.')),
+        const SnackBar(content: Text('No local tracks available yet.')),
       );
       return;
     }
@@ -181,9 +182,9 @@ class _MainShellScreenState extends State<MainShellScreen> {
         onOpenAlbum: _openAlbumDetail,
       ),
       const TracksScreen(),
-      const _DiscoverPlaceholder(),
+      const DiscoverScreen(),
       const AudioScreen(),
-      const SettingsScreen(),
+      SettingsScreen(onOpenOutput: _openOutputSheet),
     ];
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -289,19 +290,6 @@ class _EditorialBottomNav extends StatelessWidget {
             }),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _DiscoverPlaceholder extends StatelessWidget {
-  const _DiscoverPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
-        child: Text('Discover', style: Theme.of(context).textTheme.headlineSmall),
       ),
     );
   }
