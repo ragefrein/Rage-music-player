@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:on_audio_query/on_audio_query.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 import '../services/audio_provider.dart';
 import '../theme/rage_theme.dart';
@@ -142,7 +143,7 @@ class _TrackOptionsSheet extends StatelessWidget {
             Divider(color: p.hairline, height: 1),
             const SizedBox(height: 6),
             _SheetAction(
-              icon: Icons.queue_play_next_rounded,
+              icon: PhosphorIconsRegular.queue,
               label: 'Play Next in Queue',
               onTap: () {
                 audio.addToQueueNext(song);
@@ -153,7 +154,7 @@ class _TrackOptionsSheet extends StatelessWidget {
               },
             ),
             _SheetAction(
-              icon: fav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              icon: fav ? PhosphorIconsFill.heart : PhosphorIconsRegular.heart,
               iconColor: fav ? p.accent : p.ink,
               label: fav ? 'Remove from Favorites' : 'Add to Favorites',
               onTap: () {
@@ -162,7 +163,7 @@ class _TrackOptionsSheet extends StatelessWidget {
               },
             ),
             _SheetAction(
-              icon: Icons.playlist_add_rounded,
+              icon: PhosphorIconsRegular.listPlus,
               label: 'Add to Playlist',
               onTap: () {
                 Navigator.pop(context);
@@ -170,7 +171,7 @@ class _TrackOptionsSheet extends StatelessWidget {
               },
             ),
             _SheetAction(
-              icon: Icons.info_outline_rounded,
+              icon: PhosphorIconsRegular.info,
               label: 'Track File Details',
               onTap: () {
                 Navigator.pop(context);
@@ -280,7 +281,11 @@ class _AddToPlaylistSheet extends StatelessWidget {
                     Navigator.pop(context);
                     showCreatePlaylistDialog(context, initialSong: song);
                   },
-                  icon: Icon(Icons.add_rounded, size: 18, color: p.accent),
+                  icon: PhosphorIcon(
+                    PhosphorIconsBold.plus,
+                    size: 16,
+                    color: p.accent,
+                  ),
                   label: Text(
                     'New',
                     style: TextStyle(
@@ -309,6 +314,7 @@ class _AddToPlaylistSheet extends StatelessWidget {
                     seed: pl.name.hashCode,
                     size: 44,
                     radius: 7,
+                    elevated: false,
                   ),
                   title: Text(
                     pl.name,
@@ -344,7 +350,7 @@ class _SheetAction extends StatelessWidget {
     this.iconColor,
   });
 
-  final IconData icon;
+  final PhosphorIconData icon;
   final String label;
   final VoidCallback onTap;
   final Color? iconColor;
@@ -354,7 +360,7 @@ class _SheetAction extends StatelessWidget {
     final p = context.palette;
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon, color: iconColor ?? p.ink, size: 22),
+      leading: PhosphorIcon(icon, color: iconColor ?? p.ink, size: 22),
       title: Text(label, style: Theme.of(context).textTheme.titleSmall),
       onTap: onTap,
     );
@@ -377,6 +383,7 @@ class _InfoRow extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: TextStyle(
+              fontFamily: RageTheme.fontFamily,
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,

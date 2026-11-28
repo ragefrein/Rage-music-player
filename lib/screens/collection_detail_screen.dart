@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:on_audio_query/on_audio_query.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 import '../services/audio_provider.dart';
 import '../theme/rage_theme.dart';
@@ -45,11 +46,24 @@ class CollectionDetailScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Back',
+          icon: PhosphorIcon(
+            PhosphorIconsRegular.arrowLeft,
+            color: p.ink,
+            size: 22,
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         actions: [
           if (isCustomPlaylist)
             IconButton(
               tooltip: 'Delete playlist',
-              icon: Icon(Icons.delete_outline_rounded, color: p.accent),
+              icon: PhosphorIcon(
+                PhosphorIconsRegular.trash,
+                color: p.accent,
+                size: 21,
+              ),
               onPressed: () async {
                 await audio.deletePlaylist(title);
                 if (context.mounted) Navigator.pop(context);
@@ -75,6 +89,7 @@ class CollectionDetailScreen extends StatelessWidget {
                           title: title,
                           size: 136,
                           radius: 10,
+                          elevated: true,
                         )
                       else
                         PlaylistCollageArtwork(
@@ -82,6 +97,7 @@ class CollectionDetailScreen extends StatelessWidget {
                           seed: playlistSeed,
                           size: 136,
                           radius: 10,
+                          elevated: true,
                         ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -91,8 +107,9 @@ class CollectionDetailScreen extends StatelessWidget {
                             Text(
                               isAlbum ? 'ALBUM' : 'PLAYLIST',
                               style: TextStyle(
+                                fontFamily: RageTheme.fontFamily,
                                 fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 letterSpacing: 1.2,
                                 color: p.accent,
                               ),
@@ -135,7 +152,10 @@ class CollectionDetailScreen extends StatelessWidget {
                           onPressed: songs.isEmpty
                               ? null
                               : () => audio.playQueue(songs, startIndex: 0),
-                          icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                          icon: const PhosphorIcon(
+                            PhosphorIconsFill.play,
+                            size: 17,
+                          ),
                           label: const Text(
                             'Play All',
                             style: TextStyle(fontWeight: FontWeight.w700),
@@ -160,7 +180,10 @@ class CollectionDetailScreen extends StatelessWidget {
                                     ..shuffle();
                                   audio.playQueue(shuffled, startIndex: 0);
                                 },
-                          icon: const Icon(Icons.shuffle_rounded, size: 20),
+                          icon: const PhosphorIcon(
+                            PhosphorIconsRegular.shuffle,
+                            size: 18,
+                          ),
                           label: const Text(
                             'Shuffle',
                             style: TextStyle(fontWeight: FontWeight.w700),
@@ -206,9 +229,9 @@ class CollectionDetailScreen extends StatelessWidget {
                         SizedBox(
                           width: 28,
                           child: isCurrent
-                              ? Icon(
-                                  Icons.graphic_eq_rounded,
-                                  size: 18,
+                              ? PhosphorIcon(
+                                  PhosphorIconsFill.waveform,
+                                  size: 17,
                                   color: p.accent,
                                 )
                               : Text(
@@ -264,9 +287,9 @@ class CollectionDetailScreen extends StatelessWidget {
                         ),
                         IconButton(
                           tooltip: 'Track options',
-                          icon: Icon(
-                            Icons.more_vert_rounded,
-                            size: 20,
+                          icon: PhosphorIcon(
+                            PhosphorIconsBold.dotsThreeVertical,
+                            size: 19,
                             color: p.inkTertiary,
                           ),
                           onPressed: () =>

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 import '../services/audio_provider.dart';
 import '../theme/rage_theme.dart';
@@ -170,18 +171,18 @@ class NowPlayingScreen extends StatelessWidget {
                                               padding: const EdgeInsets.only(
                                                 right: 6,
                                               ),
-                                              child: Icon(
-                                                Icons.graphic_eq_rounded,
+                                              child: PhosphorIcon(
+                                                PhosphorIconsFill.waveform,
                                                 color: p.accent,
-                                                size: 20,
+                                                size: 19,
                                               ),
                                             )
                                           else
                                             IconButton(
                                               tooltip: 'Remove from queue',
-                                              icon: Icon(
-                                                Icons.close_rounded,
-                                                size: 18,
+                                              icon: PhosphorIcon(
+                                                PhosphorIconsRegular.x,
+                                                size: 17,
                                                 color: p.inkTertiary,
                                               ),
                                               onPressed: () =>
@@ -225,7 +226,7 @@ class NowPlayingScreen extends StatelessWidget {
     }
 
     final size = MediaQuery.sizeOf(context);
-    final artSize = math.min(size.width - 48, 336.0);
+    final artSize = math.min(size.width - 48, 340.0);
     final isFav = audio.isFavorite(song.id);
     final durationMs = math.max(
       audio.duration.inMilliseconds,
@@ -251,10 +252,10 @@ class NowPlayingScreen extends StatelessWidget {
                   children: [
                     IconButton(
                       tooltip: 'Collapse player',
-                      icon: Icon(
-                        Icons.keyboard_arrow_down_rounded,
+                      icon: PhosphorIcon(
+                        PhosphorIconsRegular.caretDown,
                         color: p.ink,
-                        size: 28,
+                        size: 24,
                       ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -263,6 +264,7 @@ class NowPlayingScreen extends StatelessWidget {
                         Text(
                           'NOW PLAYING',
                           style: TextStyle(
+                            fontFamily: RageTheme.fontFamily,
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.4,
@@ -278,8 +280,8 @@ class NowPlayingScreen extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: 'Track options',
-                      icon: Icon(
-                        Icons.more_horiz_rounded,
+                      icon: PhosphorIcon(
+                        PhosphorIconsBold.dotsThree,
                         color: p.ink,
                         size: 24,
                       ),
@@ -291,7 +293,7 @@ class NowPlayingScreen extends StatelessWidget {
 
               const Spacer(flex: 2),
 
-              // Square editorial record sleeve with subtle breathing motion on Play/Pause
+              // Elevated square record sleeve with crisp exponential ease-out motion
               AnimatedScale(
                 scale: audio.isPlaying ? 1.0 : 0.94,
                 duration: const Duration(milliseconds: 380),
@@ -300,7 +302,8 @@ class NowPlayingScreen extends StatelessWidget {
                   songId: song.id,
                   title: song.title,
                   size: artSize,
-                  radius: 12,
+                  radius: 14,
+                  elevated: true,
                 ),
               ),
 
@@ -336,19 +339,19 @@ class NowPlayingScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   IconButton(
                     tooltip: isFav ? 'Remove favorite' : 'Add to favorites',
-                    icon: Icon(
+                    icon: PhosphorIcon(
                       isFav
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
+                          ? PhosphorIconsFill.heart
+                          : PhosphorIconsRegular.heart,
                       color: isFav ? p.accent : p.ink,
-                      size: 26,
+                      size: 25,
                     ),
                     onPressed: () => audio.toggleFavorite(song.id),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
 
               // Crisp thin seekbar + tabular timestamps
               SliderTheme(
@@ -397,20 +400,23 @@ class NowPlayingScreen extends StatelessWidget {
 
               const SizedBox(height: 18),
 
-              // Transport Controls
+              // Transport Controls (Phosphor Fill primary transport)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _TransportToggle(
                     tooltip: 'Shuffle',
-                    icon: Icons.shuffle_rounded,
+                    icon: PhosphorIconsRegular.shuffle,
                     active: audio.isShuffle,
                     onTap: audio.toggleShuffle,
                   ),
                   IconButton(
                     tooltip: 'Previous track',
-                    iconSize: 34,
-                    icon: Icon(Icons.skip_previous_rounded, color: p.ink),
+                    icon: PhosphorIcon(
+                      PhosphorIconsFill.skipBack,
+                      color: p.ink,
+                      size: 28,
+                    ),
                     onPressed: audio.skipPrevious,
                   ),
                   SizedBox(
@@ -424,25 +430,28 @@ class NowPlayingScreen extends StatelessWidget {
                         padding: EdgeInsets.zero,
                       ),
                       onPressed: audio.togglePlayPause,
-                      child: Icon(
+                      child: PhosphorIcon(
                         audio.isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        size: 36,
+                            ? PhosphorIconsFill.pause
+                            : PhosphorIconsFill.play,
+                        size: 30,
                       ),
                     ),
                   ),
                   IconButton(
                     tooltip: 'Next track',
-                    iconSize: 34,
-                    icon: Icon(Icons.skip_next_rounded, color: p.ink),
+                    icon: PhosphorIcon(
+                      PhosphorIconsFill.skipForward,
+                      color: p.ink,
+                      size: 28,
+                    ),
                     onPressed: audio.skipNext,
                   ),
                   _TransportToggle(
                     tooltip: 'Repeat mode',
                     icon: audio.loopMode == LoopMode.one
-                        ? Icons.repeat_one_rounded
-                        : Icons.repeat_rounded,
+                        ? PhosphorIconsRegular.repeatOnce
+                        : PhosphorIconsRegular.repeat,
                     active: audio.loopMode != LoopMode.off,
                     onTap: audio.cycleLoopMode,
                   ),
@@ -469,8 +478,8 @@ class NowPlayingScreen extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.podcasts_rounded,
+                            PhosphorIcon(
+                              PhosphorIconsRegular.broadcast,
                               size: 18,
                               color: p.inkSecondary,
                             ),
@@ -488,8 +497,8 @@ class NowPlayingScreen extends StatelessWidget {
                       children: [
                         IconButton(
                           tooltip: 'Add to playlist',
-                          icon: Icon(
-                            Icons.playlist_add_rounded,
+                          icon: PhosphorIcon(
+                            PhosphorIconsRegular.listPlus,
                             color: p.ink,
                             size: 22,
                           ),
@@ -498,8 +507,8 @@ class NowPlayingScreen extends StatelessWidget {
                         ),
                         IconButton(
                           tooltip: 'Open queue',
-                          icon: Icon(
-                            Icons.queue_music_rounded,
+                          icon: PhosphorIcon(
+                            PhosphorIconsRegular.queue,
                             color: p.ink,
                             size: 22,
                           ),
@@ -527,7 +536,7 @@ class _TransportToggle extends StatelessWidget {
   });
 
   final String tooltip;
-  final IconData icon;
+  final PhosphorIconData icon;
   final bool active;
   final VoidCallback onTap;
 
@@ -540,9 +549,9 @@ class _TransportToggle extends StatelessWidget {
       icon: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          PhosphorIcon(
             icon,
-            size: 22,
+            size: 21,
             color: active ? p.accent : p.inkSecondary,
           ),
           const SizedBox(height: 3),

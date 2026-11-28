@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:on_audio_query/on_audio_query.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 import '../services/audio_provider.dart';
 import '../theme/rage_theme.dart';
@@ -92,12 +93,20 @@ class _TracksScreenState extends State<TracksScreen> {
                 ),
                 IconButton(
                   tooltip: 'Create playlist',
-                  icon: Icon(Icons.playlist_add_rounded, color: p.ink),
+                  icon: PhosphorIcon(
+                    PhosphorIconsRegular.listPlus,
+                    color: p.ink,
+                    size: 22,
+                  ),
                   onPressed: () => showCreatePlaylistDialog(context),
                 ),
                 IconButton(
                   tooltip: 'Rescan library',
-                  icon: Icon(Icons.refresh_rounded, color: p.ink),
+                  icon: PhosphorIcon(
+                    PhosphorIconsRegular.arrowsClockwise,
+                    color: p.ink,
+                    size: 21,
+                  ),
                   onPressed: audio.fetchSongs,
                 ),
               ],
@@ -112,18 +121,21 @@ class _TracksScreenState extends State<TracksScreen> {
               onChanged: (val) => setState(() => _query = val),
               decoration: InputDecoration(
                 hintText: 'Filter title, artist, or album...',
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  color: p.inkSecondary,
-                  size: 20,
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.all(13),
+                  child: PhosphorIcon(
+                    PhosphorIconsRegular.magnifyingGlass,
+                    color: p.inkSecondary,
+                    size: 19,
+                  ),
                 ),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(
                         tooltip: 'Clear filter',
-                        icon: Icon(
-                          Icons.close_rounded,
+                        icon: PhosphorIcon(
+                          PhosphorIconsRegular.x,
                           color: p.inkSecondary,
-                          size: 18,
+                          size: 17,
                         ),
                         onPressed: () {
                           _filterController.clear();
@@ -189,7 +201,11 @@ class _TracksScreenState extends State<TracksScreen> {
                         ),
                       ),
                       onPressed: () => audio.playQueue(songs, startIndex: 0),
-                      icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                      icon: PhosphorIcon(
+                        PhosphorIconsFill.play,
+                        color: p.canvas,
+                        size: 16,
+                      ),
                       label: const Text(
                         'Play All',
                         style: TextStyle(fontWeight: FontWeight.w700),
@@ -211,7 +227,11 @@ class _TracksScreenState extends State<TracksScreen> {
                         final shuffled = List<SongModel>.from(songs)..shuffle();
                         audio.playQueue(shuffled, startIndex: 0);
                       },
-                      icon: const Icon(Icons.shuffle_rounded, size: 18),
+                      icon: PhosphorIcon(
+                        PhosphorIconsRegular.shuffle,
+                        color: p.ink,
+                        size: 17,
+                      ),
                       label: const Text(
                         'Shuffle',
                         style: TextStyle(fontWeight: FontWeight.w700),
@@ -226,7 +246,6 @@ class _TracksScreenState extends State<TracksScreen> {
 
           Divider(color: p.hairline, height: 1),
 
-          // Song list
           Expanded(
             child: _buildListBody(context, audio, songs),
           ),
@@ -249,7 +268,11 @@ class _TracksScreenState extends State<TracksScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.folder_off_outlined, size: 40, color: p.inkTertiary),
+              PhosphorIcon(
+                PhosphorIconsLight.folderDashed,
+                size: 42,
+                color: p.inkTertiary,
+              ),
               const SizedBox(height: 12),
               Text(
                 'Storage Access Needed',
@@ -350,8 +373,8 @@ class _TracksScreenState extends State<TracksScreen> {
                 if (isCurrent)
                   Padding(
                     padding: const EdgeInsets.only(right: 6),
-                    child: Icon(
-                      Icons.graphic_eq_rounded,
+                    child: PhosphorIcon(
+                      PhosphorIconsFill.waveform,
                       size: 18,
                       color: p.accent,
                     ),
@@ -373,10 +396,10 @@ class _TracksScreenState extends State<TracksScreen> {
                 ),
                 IconButton(
                   tooltip: 'Track options',
-                  icon: Icon(
-                    Icons.more_vert_rounded,
+                  icon: PhosphorIcon(
+                    PhosphorIconsBold.dotsThreeVertical,
                     color: p.inkTertiary,
-                    size: 20,
+                    size: 19,
                   ),
                   onPressed: () => showTrackOptionsSheet(context, song),
                 ),
@@ -416,6 +439,7 @@ class _FilterPill extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
+            fontFamily: RageTheme.fontFamily,
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
             color: selected ? p.onActivePill : p.ink,
