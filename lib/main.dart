@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 import 'services/audio_provider.dart';
 import 'theme/rage_theme.dart';
 import 'screens/home_screen.dart';
+import 'screens/tracks_screen.dart';
+import 'screens/now_playing_screen.dart';
+import 'screens/collection_detail_screen.dart';
 import 'screens/audio_screen.dart';
 import 'screens/settings_screen.dart';
 import 'widgets/mini_player.dart';
-import 'widgets/editorial_components.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -123,7 +125,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
-  void _openQuickPlayer() {
+  void _openNowPlaying() {
     final audio = context.read<AudioProvider>();
     final song = audio.currentSong ??
         (audio.songs.isNotEmpty ? audio.songs.first : null);
@@ -136,88 +138,32 @@ class _MainShellScreenState extends State<MainShellScreen> {
     if (audio.currentSong == null) {
       audio.playSong(song);
     }
-    final p = context.palette;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return Consumer<AudioProvider>(
-          builder: (ctx, ap, _) {
-            final current = ap.currentSong ?? song;
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 14, 24, 28),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: p.hairline,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    EditorialArtwork(
-                      songId: current.id,
-                      title: current.title,
-                      size: 240,
-                      radius: 12,
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      current.title,
-                      style: Theme.of(ctx).textTheme.titleLarge,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      current.artist ?? 'Unknown Artist',
-                      style: Theme.of(ctx).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        IconButton(
-                          iconSize: 32,
-                          icon: Icon(Icons.skip_previous_rounded, color: p.ink),
-                          onPressed: ap.skipPrevious,
-                        ),
-                        const SizedBox(width: 16),
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: p.ink,
-                            foregroundColor: p.canvas,
-                            shape: const CircleBorder(),
-                            padding: const EdgeInsets.all(16),
-                          ),
-                          onPressed: ap.togglePlayPause,
-                          child: Icon(
-                            ap.isPlaying
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                            size: 32,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        IconButton(
-                          iconSize: 32,
-                          icon: Icon(Icons.skip_next_rounded, color: p.ink),
-                          onPressed: ap.skipNext,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+    NowPlayingScreen.open(context, onOpenOutput: _openOutputSheet);
+  }
+
+  void _openPlaylistDetail(EditorialPlaylist playlist) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CollectionDetailScreen.playlist(
+          title: playlist.name,
+          subtitle: playlist.subtitle,
+          songs: playlist.songs,
+          isCustomPlaylist: !playlist.isSystem,
+          playlistSeed: playlist.name.hashCode,
+        ),
+      ),
+    );
+  }
+
+  void _openAlbumDetail(EditorialAlbum album) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CollectionDetailScreen.album(
+          title: album.name,
+          subtitle: album.artist,
+          songs: album.songs,
+        ),
+      ),
     );
   }
 
@@ -230,10 +176,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
       HomeScreen(
         onOpenSettings: () => _selectTab(4),
         onOpenTracks: () => _selectTab(1),
-        onOpenPlayer: _openQuickPlayer,
+        onOpenPlayer: _openNowPlaying,
+        onOpenPlaylist: _openPlaylistDetail,
+        onOpenAlbum: _openAlbumDetail,
       ),
-      const AudioScreen(),
-      const _PlaceholderTab(title: 'Discover'),
+      const TracksScreen(),
+      const _DiscoverPlaceholder(),
       const AudioScreen(),
       const SettingsScreen(),
     ];
@@ -263,7 +211,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               MiniPlayer(
-                onTapOpenPlayer: _openQuickPlayer,
+                onTapOpenPlayer: _openNowPlaying,
                 onTapOutput: _openOutputSheet,
               ),
               _EditorialBottomNav(
@@ -346,15 +294,14 @@ class _EditorialBottomNav extends StatelessWidget {
   }
 }
 
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({required this.title});
-  final String title;
+class _DiscoverPlaceholder extends StatelessWidget {
+  const _DiscoverPlaceholder();
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Center(
-        child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+        child: Text('Discover', style: Theme.of(context).textTheme.headlineSmall),
       ),
     );
   }
