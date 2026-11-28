@@ -36,17 +36,18 @@
 | `accent` | `#FF3B4E` | Signal Red tuned for dark ground contrast |
 | `accentSoft` | `#2B1316` | Dark lossless badge tint |
 
-## Typography
+## Typography & Iconography
 
-- **Typeface:** Android Material 3 system grotesque (Roboto) with tight display tracking and explicit weight steps.
+- **Typeface:** Bundled **Figtree** (`400`, `500`, `600`, `700`, `800` in `assets/fonts/`) — geometric neo-grotesk inspired by Spotify Mix/Circular, working 100% offline with crisp circular counters and tight display tracking.
+- **Icon System:** **Phosphor Icons** (`phosphor_flutter`) across 100% of screens — `PhosphorIconsLight` / `PhosphorIconsRegular` for quiet chrome and inactive tabs, `PhosphorIconsFill` / `PhosphorIconsBold` for active states, primary transport, and Signal Red `↗` section arrows. Zero default Material `Icons.*`.
 - **Scale:**
-  - `headlineMedium`: `26sp`, `w700`, tracking `-0.65` (Screen & major section titles: `Playlist`, `Albums`, `Tracks`, `Discover`, `My Device`, `Profile`)
-  - `headlineSmall`: `22sp`, `w700`, tracking `-0.5` (`Now Playing` title, detail headers, sheet titles)
-  - `titleLarge`: `18sp`, `w700`, tracking `-0.35`
-  - `titleMedium`: `15sp`, `w700`, tracking `-0.2` (Card titles, mini-player title)
-  - `titleSmall`: `13.5sp`, `w600`, tracking `-0.1` (Track list titles, settings rows)
-  - `bodySmall`: `12sp`, `w400` (Artists, track counts, durations)
-  - `labelSmall`: `10.5sp`, `w500` (Bottom navigation labels, EQ dB/Hz labels)
+  - `headlineMedium`: `26sp`, `w800`, tracking `-0.8` (Screen & major section titles: `Playlist`, `Albums`, `Tracks`, `Discover`, `My Device`, `Profile`)
+  - `headlineSmall`: `22sp`, `w800`, tracking `-0.6` (`Now Playing` title, detail headers, sheet titles)
+  - `titleLarge`: `18sp`, `w700`, tracking `-0.4`
+  - `titleMedium`: `15sp`, `w700`, tracking `-0.25` (Card titles, mini-player title)
+  - `titleSmall`: `14sp`, `w600`, tracking `-0.15` (Track list titles, settings rows)
+  - `bodySmall`: `12.5sp`, `w500` (Artists, track counts, durations)
+  - `labelSmall`: `10.5sp`, `w600` (Bottom navigation labels, EQ dB/Hz labels)
 - **Tabular Numerals:** `FontFeature.tabularFigures()` enforced on all track counts, timestamps, track indices, file sizes, and EQ values.
 
 ## Signature Components (`lib/widgets/`)

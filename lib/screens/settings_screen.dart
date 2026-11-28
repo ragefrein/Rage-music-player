@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 import '../services/audio_provider.dart';
 import '../theme/rage_theme.dart';
@@ -95,6 +96,7 @@ class SettingsScreen extends StatelessWidget {
                               child: Text(
                                 key,
                                 style: TextStyle(
+                                  fontFamily: RageTheme.fontFamily,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                   color: selected ? p.onActivePill : p.ink,
@@ -184,7 +186,6 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // Editorial Profile Header Block
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -234,12 +235,12 @@ class SettingsScreen extends StatelessWidget {
           ),
 
           const SizedBox(height: 24),
-          _SectionLabel('APPEARANCE'),
+          const _SectionLabel('APPEARANCE'),
           const SizedBox(height: 6),
           _SettingsRow(
             icon: audio.isDarkMode
-                ? Icons.dark_mode_outlined
-                : Icons.light_mode_outlined,
+                ? PhosphorIconsRegular.moon
+                : PhosphorIconsRegular.sun,
             title: 'Dark Editorial Mode',
             subtitle: audio.isDarkMode
                 ? 'Matte charcoal dark theme active'
@@ -254,31 +255,43 @@ class SettingsScreen extends StatelessWidget {
           Divider(color: p.hairline, height: 1),
 
           const SizedBox(height: 22),
-          _SectionLabel('AUDIO & PLAYBACK'),
+          const _SectionLabel('AUDIO & PLAYBACK'),
           const SizedBox(height: 6),
           _SettingsRow(
-            icon: Icons.equalizer_rounded,
+            icon: PhosphorIconsRegular.faders,
             title: 'Equalizer (EQ)',
             subtitle: audio.eqEnabled
                 ? 'Active · ${audio.eqPreset} preset'
                 : 'Off · Tap to tune 5-band frequency',
-            trailing: Icon(Icons.chevron_right_rounded, color: p.inkSecondary),
+            trailing: PhosphorIcon(
+              PhosphorIconsRegular.caretRight,
+              color: p.inkSecondary,
+              size: 16,
+            ),
             onTap: () => _openEqualizerSheet(context),
           ),
           Divider(color: p.hairline, height: 1),
           _SettingsRow(
-            icon: Icons.podcasts_rounded,
+            icon: PhosphorIconsRegular.broadcast,
             title: 'Audio Output',
             subtitle: audio.outputDevice,
-            trailing: Icon(Icons.chevron_right_rounded, color: p.inkSecondary),
+            trailing: PhosphorIcon(
+              PhosphorIconsRegular.caretRight,
+              color: p.inkSecondary,
+              size: 16,
+            ),
             onTap: onOpenOutput,
           ),
           Divider(color: p.hairline, height: 1),
           _SettingsRow(
-            icon: Icons.folder_outlined,
+            icon: PhosphorIconsRegular.folderSimple,
             title: 'Download Folder',
             subtitle: '/storage/emulated/0/Music/RageMusic',
-            trailing: Icon(Icons.chevron_right_rounded, color: p.inkSecondary),
+            trailing: PhosphorIcon(
+              PhosphorIconsRegular.caretRight,
+              color: p.inkSecondary,
+              size: 16,
+            ),
             onTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -292,21 +305,29 @@ class SettingsScreen extends StatelessWidget {
           Divider(color: p.hairline, height: 1),
 
           const SizedBox(height: 22),
-          _SectionLabel('LIBRARY'),
+          const _SectionLabel('LIBRARY'),
           const SizedBox(height: 6),
           _SettingsRow(
-            icon: Icons.playlist_add_rounded,
+            icon: PhosphorIconsRegular.listPlus,
             title: 'Create New Playlist',
             subtitle: '${audio.playlists.length} playlists available',
-            trailing: Icon(Icons.north_east_rounded, color: p.accent, size: 19),
+            trailing: PhosphorIcon(
+              PhosphorIconsBold.arrowUpRight,
+              color: p.accent,
+              size: 18,
+            ),
             onTap: () => showCreatePlaylistDialog(context),
           ),
           Divider(color: p.hairline, height: 1),
           _SettingsRow(
-            icon: Icons.refresh_rounded,
+            icon: PhosphorIconsRegular.arrowsClockwise,
             title: 'Rescan Local Storage',
             subtitle: 'Refresh FLAC, MP3, and M4A tracks on device',
-            trailing: Icon(Icons.chevron_right_rounded, color: p.inkSecondary),
+            trailing: PhosphorIcon(
+              PhosphorIconsRegular.caretRight,
+              color: p.inkSecondary,
+              size: 16,
+            ),
             onTap: () async {
               await audio.fetchSongs();
               if (context.mounted) {
@@ -323,10 +344,10 @@ class SettingsScreen extends StatelessWidget {
           Divider(color: p.hairline, height: 1),
 
           const SizedBox(height: 22),
-          _SectionLabel('ABOUT'),
+          const _SectionLabel('ABOUT'),
           const SizedBox(height: 6),
-          const _SettingsRow(
-            icon: Icons.info_outline_rounded,
+          _SettingsRow(
+            icon: PhosphorIconsRegular.info,
             title: 'Rage Music Player',
             subtitle: 'Version 1.0.0 · Lossless FLAC & Local Audio',
           ),
@@ -346,6 +367,7 @@ class _SectionLabel extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
+        fontFamily: RageTheme.fontFamily,
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.1,
@@ -364,7 +386,7 @@ class _SettingsRow extends StatelessWidget {
     this.onTap,
   });
 
-  final IconData icon;
+  final PhosphorIconData icon;
   final String title;
   final String subtitle;
   final Widget? trailing;
@@ -379,7 +401,7 @@ class _SettingsRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(
           children: [
-            Icon(icon, color: p.ink, size: 22),
+            PhosphorIcon(icon, color: p.ink, size: 22),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

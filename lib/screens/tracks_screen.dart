@@ -201,9 +201,8 @@ class _TracksScreenState extends State<TracksScreen> {
                         ),
                       ),
                       onPressed: () => audio.playQueue(songs, startIndex: 0),
-                      icon: PhosphorIcon(
+                      icon: const PhosphorIcon(
                         PhosphorIconsFill.play,
-                        color: p.canvas,
                         size: 16,
                       ),
                       label: const Text(
@@ -227,9 +226,8 @@ class _TracksScreenState extends State<TracksScreen> {
                         final shuffled = List<SongModel>.from(songs)..shuffle();
                         audio.playQueue(shuffled, startIndex: 0);
                       },
-                      icon: PhosphorIcon(
+                      icon: const PhosphorIcon(
                         PhosphorIconsRegular.shuffle,
-                        color: p.ink,
                         size: 17,
                       ),
                       label: const Text(
@@ -246,6 +244,7 @@ class _TracksScreenState extends State<TracksScreen> {
 
           Divider(color: p.hairline, height: 1),
 
+          // Song list
           Expanded(
             child: _buildListBody(context, audio, songs),
           ),
@@ -269,7 +268,7 @@ class _TracksScreenState extends State<TracksScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               PhosphorIcon(
-                PhosphorIconsLight.folderDashed,
+                PhosphorIconsLight.folderSimpleDashed,
                 size: 42,
                 color: p.inkTertiary,
               ),

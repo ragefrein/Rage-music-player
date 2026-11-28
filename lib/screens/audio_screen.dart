@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:on_audio_query/on_audio_query.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 import '../services/audio_provider.dart';
 import '../theme/rage_theme.dart';
@@ -41,7 +42,6 @@ class _AudioScreenState extends State<AudioScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
             child: Row(
@@ -53,14 +53,17 @@ class _AudioScreenState extends State<AudioScreen> {
                 ),
                 IconButton(
                   tooltip: 'Rescan storage',
-                  icon: Icon(Icons.refresh_rounded, color: p.ink),
+                  icon: PhosphorIcon(
+                    PhosphorIconsRegular.arrowsClockwise,
+                    color: p.ink,
+                    size: 21,
+                  ),
                   onPressed: audio.fetchSongs,
                 ),
               ],
             ),
           ),
 
-          // Compact Swiss hairline spec strip (Tracks | Lossless | Folders | Size)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 2, 20, 14),
             child: Container(
@@ -99,7 +102,6 @@ class _AudioScreenState extends State<AudioScreen> {
             ),
           ),
 
-          // Folder filter strip
           if (folderNames.length > 1)
             SizedBox(
               height: 36,
@@ -127,6 +129,7 @@ class _AudioScreenState extends State<AudioScreen> {
                       child: Text(
                         '$folder ($count)',
                         style: TextStyle(
+                          fontFamily: RageTheme.fontFamily,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           color: selected ? p.onActivePill : p.ink,
@@ -142,7 +145,6 @@ class _AudioScreenState extends State<AudioScreen> {
           const SizedBox(height: 12),
           Divider(color: p.hairline, height: 1),
 
-          // Local file list
           Expanded(
             child: _buildDeviceList(context, audio, visibleSongs),
           ),
@@ -165,7 +167,11 @@ class _AudioScreenState extends State<AudioScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.sd_storage_outlined, size: 40, color: p.inkTertiary),
+              PhosphorIcon(
+                PhosphorIconsLight.hardDrives,
+                size: 42,
+                color: p.inkTertiary,
+              ),
               const SizedBox(height: 12),
               Text(
                 'Allow Storage Permission',
@@ -265,10 +271,10 @@ class _AudioScreenState extends State<AudioScreen> {
                 ),
                 IconButton(
                   tooltip: 'Track options',
-                  icon: Icon(
-                    Icons.more_vert_rounded,
+                  icon: PhosphorIcon(
+                    PhosphorIconsBold.dotsThreeVertical,
                     color: p.inkTertiary,
-                    size: 20,
+                    size: 19,
                   ),
                   onPressed: () => showTrackOptionsSheet(context, song),
                 ),
@@ -302,8 +308,9 @@ class _SpecCell extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
+              fontFamily: RageTheme.fontFamily,
               fontSize: 15,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
               color: accentValue ? p.accent : p.ink,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -314,8 +321,9 @@ class _SpecCell extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
+              fontFamily: RageTheme.fontFamily,
               fontSize: 9.5,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               letterSpacing: 0.7,
               color: p.inkTertiary,
             ),

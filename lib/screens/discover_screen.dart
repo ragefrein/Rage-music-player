@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:youtube_explode_dart/youtube_explode_dart.dart' as yt;
 import '../services/audio_provider.dart';
@@ -157,18 +158,21 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Search songs, artists, or live sessions...',
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  color: p.inkSecondary,
-                  size: 20,
+                prefixIcon: Padding(
+                  padding: const EdgeInsets.all(13),
+                  child: PhosphorIcon(
+                    PhosphorIconsRegular.magnifyingGlass,
+                    color: p.inkSecondary,
+                    size: 19,
+                  ),
                 ),
                 suffixIcon: _isSearching
                     ? IconButton(
                         tooltip: 'Clear search',
-                        icon: Icon(
-                          Icons.close_rounded,
+                        icon: PhosphorIcon(
+                          PhosphorIconsRegular.x,
                           color: p.inkSecondary,
-                          size: 18,
+                          size: 17,
                         ),
                         onPressed: () {
                           _searchController.clear();
@@ -180,7 +184,6 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
               ),
             ),
           ),
-          // Quick topic pills
           SizedBox(
             height: 34,
             child: ListView.separated(
@@ -205,6 +208,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                     child: Text(
                       genre,
                       style: TextStyle(
+                        fontFamily: RageTheme.fontFamily,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
                         color: active ? p.onActivePill : p.ink,
@@ -263,6 +267,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
 
   Widget _buildTrendingFeed(BuildContext context) {
     final p = context.palette;
+    final brightness = Theme.of(context).brightness;
 
     if (_isLoadingTrending) {
       return Center(child: CircularProgressIndicator(color: p.ink));
@@ -309,11 +314,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         ),
         SliverToBoxAdapter(
           child: SizedBox(
-            height: 172 + MediaQuery.textScalerOf(context).scale(48),
+            height: 174 + MediaQuery.textScalerOf(context).scale(48),
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.fromLTRB(20, 2, 20, 4),
               itemCount: featured.length,
               separatorBuilder: (_, _) => const SizedBox(width: 14),
               itemBuilder: (context, index) {
@@ -336,15 +341,18 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                 color: p.hairline,
                                 width: 0.75,
                               ),
+                              boxShadow: RageTheme.artworkShadow(brightness),
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: Image.network(
                               video.thumbnails.highResUrl,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => Icon(
-                                Icons.music_note_rounded,
-                                color: p.inkTertiary,
-                                size: 32,
+                              errorBuilder: (_, _, _) => Center(
+                                child: PhosphorIcon(
+                                  PhosphorIconsLight.musicNotesSimple,
+                                  color: p.inkTertiary,
+                                  size: 32,
+                                ),
                               ),
                             ),
                           ),
@@ -371,9 +379,9 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                                               color: p.accent,
                                             ),
                                           )
-                                        : Icon(
-                                            Icons.arrow_downward_rounded,
-                                            size: 18,
+                                        : PhosphorIcon(
+                                            PhosphorIconsBold.downloadSimple,
+                                            size: 17,
                                             color: p.ink,
                                           ),
                                   ),
@@ -383,7 +391,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 9),
                       Text(
                         video.title,
                         style: Theme.of(context).textTheme.titleSmall,
@@ -443,9 +451,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             child: Image.network(
               video.thumbnails.lowResUrl,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Icon(
-                Icons.music_note_rounded,
-                color: p.inkTertiary,
+              errorBuilder: (_, _, _) => Center(
+                child: PhosphorIcon(
+                  PhosphorIconsLight.musicNotesSimple,
+                  color: p.inkTertiary,
+                  size: 22,
+                ),
               ),
             ),
           ),
@@ -495,7 +506,11 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
           else
             IconButton(
               tooltip: 'Download audio',
-              icon: Icon(Icons.arrow_downward_rounded, color: p.ink, size: 22),
+              icon: PhosphorIcon(
+                PhosphorIconsRegular.downloadSimple,
+                color: p.ink,
+                size: 21,
+              ),
               onPressed: () => _downloadVideo(video),
             ),
         ],
