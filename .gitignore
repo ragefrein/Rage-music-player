@@ -28,6 +28,8 @@
 .pub-cache/
 .pub/
 /build/
+android/build/
+.impeccable/config.local.json
 lib/generated_plugin_registrant.dart
 
 # Exceptions to above rules.
